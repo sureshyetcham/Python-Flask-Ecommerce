@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import admin_tabs %}
+{% block title %}Customers{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Admin</div><h1 class="page-title">Admin panel</h1></div></div>
+{{ admin_tabs('customers') }}
+<div class="panel"><div class="table-responsive"><table class="table">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+    <tr><td>{{ c.id }}</td><td class="fw-semibold">{{ c.username }}</td><td>{{ c.email }}</td>
+        <td>{% if c.is_admin %}<span class="badge text-bg-primary">Admin</span>{% else %}<span class="text-muted">Customer</span>{% endif %}</td>
+        <td class="text-muted small">{{ c.date_joined.strftime('%d %b %Y') }}</td></tr>
+    {% else %}<tr><td colspan="5" class="text-center text-muted py-5">No customers yet</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

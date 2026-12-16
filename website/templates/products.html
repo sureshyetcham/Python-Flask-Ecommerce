@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card with context %}
+{% block title %}Shop{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div><div class="eyebrow">Catalogue</div><h1 class="page-title">All products</h1></div>
+</div>
+{% if pagination.items %}
+<div class="toolbar">
+    <span class="count">Showing {{ pagination.items|length }} of {{ pagination.total }} product{{ '' if pagination.total == 1 else 's' }}</span>
+    <form method="get" action="{{ url_for('views.products') }}">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort" class="form-select" data-autosubmit>
+            {% for key, label in sort_options.items() %}<option value="{{ key }}" {{ 'selected' if key == sort }}>{{ label }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-soft btn-sm" type="submit">Apply</button></noscript>
+    </form>
+</div>
+<div class="row g-3 g-lg-4">{% for item in pagination.items %}{{ product_card(item) }}{% endfor %}</div>
+{% if pagination.pages > 1 %}
+<nav class="mt-4 d-flex justify-content-center" aria-label="Pagination">
+    <ul class="pagination mb-0">
+        {% for p in pagination.iter_pages() %}
+            {% if p %}<li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for('views.products', page=p, sort=sort) }}">{{ p }}</a></li>
+            {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="panel empty-state">
+    <div class="icon"><i class="bi bi-bag"></i></div>
+    <h5>No products available yet</h5>
+    <p class="text-muted mb-0">Please check back soon.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% macro product_card(item) %}
+<div class="col-6 col-md-4 col-xl-3">
+    <article class="product-card">
+        <div class="product-media">
+            {% if item.discount_percent %}<span class="badge-discount">{{ item.discount_percent }}% off</span>{% endif %}
+            {% if item.flash_sale %}<span class="badge-flash"><i class="bi bi-lightning-charge-fill"></i> Flash</span>{% endif %}
+            <a href="{{ url_for('views.product_detail', product_id=item.id) }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ item.image_url }}" alt="" loading="lazy">
+            </a>
+        </div>
+        <div class="product-body">
+            <h3 class="product-title"><a href="{{ url_for('views.product_detail', product_id=item.id) }}">{{ item.product_name }}</a></h3>
+            <div>
+                <span class="price">{{ item.current_price|inr }}</span>
+                {% if item.previous_price > item.current_price %}<del class="price-old">{{ item.previous_price|inr }}</del>{% endif %}
+            </div>
+            {{ stock_label(item) }}
+            {{ buy_button(item) }}
+        </div>
+    </article>
+</div>
+{% endmacro %}
+
+{% macro stock_label(item) %}
+{% if item.in_stock == 0 %}<span class="stock out">Out of stock</span>
+{% elif item.in_stock <= 5 %}<span class="stock low">Only {{ item.in_stock }} left</span>
+{% else %}<span class="stock in">In stock</span>{% endif %}
+{% endmacro %}
+
+{% macro buy_button(item, large=false) %}
+{% if item.in_stock == 0 %}
+    <button class="btn btn-light w-100 {{ 'btn-lg' if large }}" disabled>Unavailable</button>
+{% elif current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('views.add_to_cart', product_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-brand {{ 'btn-lg w-100' if large }}"><i class="bi bi-cart-plus me-1"></i> Add to cart</button>
+    </form>
+{% else %}
+    <a class="btn btn-soft w-100 {{ 'btn-lg' if large }}" href="{{ url_for('auth.login', next=request.full_path) }}">Sign in to buy</a>
+{% endif %}
+{% endmacro %}
+
+{% macro field(f, type=None) %}
+<div class="mb-3">
+    {{ f.label(class_="form-label") }}
+    {{ f(class_="form-control" ~ (" is-invalid" if f.errors else ""), **kwargs) }}
+    {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    {% if f.description %}<div class="form-text">{{ f.description }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro admin_tabs(active) %}
+<div class="admin-tabs">
+    {% for key, label, icon, endpoint in [('dashboard','Dashboard','speedometer2','admin.dashboard'),('products','Products','box','admin.products'),('orders','Orders','receipt','admin.orders'),('customers','Customers','people','admin.customers')] %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active == key }}"><i class="bi bi-{{ icon }}"></i>{{ label }}</a>
+    {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import admin_tabs %}
+{% block title %}Manage orders{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Admin</div><h1 class="page-title">Admin panel</h1></div></div>
+{{ admin_tabs('orders') }}
+<div class="panel"><div class="table-responsive"><table class="table">
+    <thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment ref</th><th style="min-width:230px">Status</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+    <tr>
+        <td>{{ o.id }}</td>
+        <td class="text-muted small text-nowrap">{{ o.created_at.strftime('%d %b %Y') }}</td>
+        <td>{{ o.customer.username }}<div class="text-muted small">{{ o.customer.email }}</div></td>
+        <td>{{ o.product.product_name }}</td>
+        <td>{{ o.quantity }}</td>
+        <td class="fw-semibold">{{ o.price|inr }}</td>
+        <td><code class="small">{{ o.payment_id }}</code></td>
+        <td>
+            <form class="d-flex gap-2" method="post" action="{{ url_for('admin.update_order_status', order_id=o.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select class="form-select form-select-sm" name="status" aria-label="Order status">
+                    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == o.status }}>{{ s }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-sm btn-soft" type="submit">Update</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}<tr><td colspan="8" class="text-center text-muted py-5">No orders yet</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Cart{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Your bag</div><h1 class="page-title">Shopping cart</h1></div></div>
+{% if items %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="panel panel-pad py-2">
+            {% for item in items %}
+            <div class="cart-row" data-cart-row="{{ item.id }}">
+                <img class="cart-thumb" src="{{ item.product.image_url }}" alt="{{ item.product.product_name }}">
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between gap-3">
+                        <h5 class="mb-1 fs-6 fw-semibold"><a class="text-decoration-none text-body" href="{{ url_for('views.product_detail', product_id=item.product.id) }}">{{ item.product.product_name }}</a></h5>
+                        <strong class="line-total">{{ item.line_total|inr }}</strong>
+                    </div>
+                    <div class="text-muted small mb-2">{{ item.product.current_price|inr }} each</div>
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="qty">
+                            <button type="button" aria-label="Decrease quantity" data-cart-action="decrease" data-cart-url="{{ url_for('views.decrease_cart', item_id=item.id) }}">−</button>
+                            <span class="qty-value">{{ item.quantity }}</span>
+                            <button type="button" aria-label="Increase quantity" data-cart-action="increase" data-cart-url="{{ url_for('views.increase_cart', item_id=item.id) }}">+</button>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link text-danger text-decoration-none" data-cart-action="remove" data-cart-url="{{ url_for('views.remove_cart', item_id=item.id) }}">
+                            <i class="bi bi-trash3"></i> Remove
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="panel panel-pad summary">
+            <h5 class="mb-3">Order summary</h5>
+            <dl>
+                <div><dt class="fw-normal text-muted">Subtotal</dt><dd class="mb-0" id="summary-subtotal">{{ subtotal|inr }}</dd></div>
+                <div><dt class="fw-normal text-muted">Shipping</dt><dd class="mb-0" id="summary-shipping">{{ shipping|inr }}</dd></div>
+                <div class="grand"><dt>Total</dt><dd class="mb-0" id="summary-total">{{ total|inr }}</dd></div>
+            </dl>
+            <a href="{{ url_for('views.checkout') }}" class="btn btn-brand w-100 mt-3 py-2">Proceed to checkout <i class="bi bi-arrow-right"></i></a>
+            <a href="{{ url_for('views.products') }}" class="btn btn-link w-100 mt-1 text-decoration-none">Continue shopping</a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="panel empty-state">
+    <div class="icon"><i class="bi bi-cart-x"></i></div>
+    <h5>Your cart is empty</h5>
+    <p class="text-muted">Looks like you haven't added anything yet.</p>
+    <a class="btn btn-brand" href="{{ url_for('views.products') }}">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

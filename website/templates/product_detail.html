@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, stock_label, buy_button with context %}
+{% block title %}{{ product.product_name }}{% endblock %}
+{% block description %}Buy {{ product.product_name }} for {{ product.current_price|inr }} at {{ store_name }}.{% endblock %}
+
+{% block body %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('views.home') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('views.products') }}">Shop</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ product.product_name }}</li>
+</ol></nav>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-md-6">
+        <div class="pd-media">
+            {% if product.discount_percent %}<span class="badge-discount">{{ product.discount_percent }}% off</span>{% endif %}
+            {% if product.flash_sale %}<span class="badge-flash"><i class="bi bi-lightning-charge-fill"></i> Flash sale</span>{% endif %}
+            <img src="{{ product.image_url }}" alt="{{ product.product_name }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="eyebrow mb-2">Product #{{ product.id }}</div>
+        <h1 class="pd-title mb-3">{{ product.product_name }}</h1>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="pd-price">{{ product.current_price|inr }}</span>
+            {% if product.previous_price > product.current_price %}
+            <del class="price-old fs-6 ms-0">{{ product.previous_price|inr }}</del>
+            <span class="pd-save">Save {{ (product.previous_price - product.current_price)|inr }}</span>
+            {% endif %}
+        </div>
+        <p class="text-muted small mb-3">Inclusive of all taxes. Shipping calculated at checkout.</p>
+        <div class="mb-4">{{ stock_label(product) }}</div>
+
+        <div class="d-grid" style="max-width: 360px;">{{ buy_button(product, large=true) }}</div>
+
+        <ul class="pd-assurance">
+            <li><i class="bi bi-shield-lock"></i>Secure payment via Razorpay</li>
+            <li><i class="bi bi-truck"></i>Tracked delivery on every order</li>
+            <li><i class="bi bi-headset"></i>Support at {{ support_email }}</li>
+        </ul>
+    </div>
+</div>
+
+{% if related %}
+<div class="section-head"><div><div class="eyebrow">Keep browsing</div><h2>You may also like</h2></div></div>
+<div class="row g-3 g-lg-4">{% for item in related %}{{ product_card(item) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

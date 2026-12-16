@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import admin_tabs %}
+{% block title %}Admin{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Admin</div><h1 class="page-title">Admin panel</h1></div></div>
+{{ admin_tabs('dashboard') }}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="panel stat"><span class="ico"><i class="bi bi-currency-rupee"></i></span><div><small>Revenue</small><div class="value">{{ stats.revenue|inr }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat"><span class="ico blue"><i class="bi bi-receipt"></i></span><div><small>Orders</small><div class="value">{{ stats.orders }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat"><span class="ico amber"><i class="bi bi-box"></i></span><div><small>Products</small><div class="value">{{ stats.products }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="panel stat"><span class="ico rose"><i class="bi bi-people"></i></span><div><small>Customers</small><div class="value">{{ stats.customers }}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2"><h5 class="mb-0 fs-6">Recent orders</h5><a href="{{ url_for('admin.orders') }}" class="small text-decoration-none">View all</a></div>
+            <div class="table-responsive"><table class="table">
+                <thead><tr><th>#</th><th>Customer</th><th>Product</th><th>Total</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for o in recent %}
+                <tr><td>{{ o.id }}</td><td>{{ o.customer.username }}</td><td>{{ o.product.product_name }}</td><td>{{ o.price|inr }}</td><td><span class="badge text-bg-{{ o.colour }}">{{ o.status }}</span></td></tr>
+                {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No orders yet</td></tr>{% endfor %}
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="p-3 pb-2"><h5 class="mb-0 fs-6">Low stock</h5></div>
+            <div class="table-responsive"><table class="table">
+                <thead><tr><th>Product</th><th class="text-end">Left</th></tr></thead>
+                <tbody>
+                {% for p in low_stock %}
+                <tr><td><a class="text-decoration-none" href="{{ url_for('admin.edit_product', item_id=p.id) }}">{{ p.product_name }}</a></td>
+                    <td class="text-end"><span class="badge text-bg-{{ 'danger' if p.in_stock == 0 else 'warning' }}">{{ p.in_stock }}</span></td></tr>
+                {% else %}<tr><td colspan="2" class="text-center text-muted py-4">All products are well stocked</td></tr>{% endfor %}
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

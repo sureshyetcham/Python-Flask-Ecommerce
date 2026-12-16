@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card with context %}
+{% block title %}Search{% endblock %}
+
+{% block body %}
+<h1 class="page-title">{% if query %}Results for “{{ query }}”{% else %}Search{% endif %}</h1>
+{% if items %}
+<p class="text-muted mb-4">{{ items|length }} product{{ '' if items|length == 1 else 's' }} found</p>
+<div class="row g-3 g-lg-4">{% for item in items %}{{ product_card(item) }}{% endfor %}</div>
+{% else %}
+<div class="panel empty-state">
+    <div class="icon"><i class="bi bi-search"></i></div>
+    <h5>{{ 'No matching products' if query else 'Type something to search' }}</h5>
+    <p class="text-muted">Try a different keyword or browse the full catalogue.</p>
+    <a class="btn btn-brand" href="{{ url_for('views.products') }}">Browse all products</a>
+</div>
+{% endif %}
+{% endblock %}

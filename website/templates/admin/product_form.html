@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+{% block title %}{{ 'Edit product' if product else 'Add product' }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center"><div class="col-lg-7">
+    <a href="{{ url_for('admin.products') }}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Back to products</a>
+    <h1 class="page-title mt-2">{{ 'Edit product' if product else 'Add product' }}</h1>
+
+    <div class="panel panel-pad">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+            {{ field(form.product_name, placeholder="e.g. Noise Smart Watch") }}
+            <div class="row">
+                <div class="col-sm-6">{{ field(form.current_price, step="0.01", min="0") }}</div>
+                <div class="col-sm-6">{{ field(form.previous_price, step="0.01", min="0") }}</div>
+            </div>
+            {{ field(form.in_stock, min="0") }}
+
+            <div class="mb-3">
+                {{ form.picture.label(class_="form-label") }}
+                {% if product %}<div class="mb-2"><img class="img-preview" src="{{ product.image_url }}" alt="Current image"></div>{% endif %}
+                {{ form.picture(class_="form-control" ~ (" is-invalid" if form.picture.errors else ""), accept="image/*") }}
+                {% for error in form.picture.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                <div class="form-text">{{ 'Leave empty to keep the current image. ' if product }}JPG, PNG, WEBP or GIF, up to 5 MB.</div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                {{ form.flash_sale(class_="form-check-input") }} {{ form.flash_sale.label(class_="form-check-label") }}
+            </div>
+            <button class="btn btn-brand px-4" type="submit">{{ 'Save changes' if product else 'Add product' }}</button>
+            <a class="btn btn-link text-decoration-none" href="{{ url_for('admin.products') }}">Cancel</a>
+        </form>
+    </div>
+</div></div>
+{% endblock %}

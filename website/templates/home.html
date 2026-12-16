@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card with context %}
+{% block title %}Home{% endblock %}
+
+{% block body %}
+{% set featured = (flash_items[0] if flash_items else (latest[0] if latest else none)) %}
+<section class="hero">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="pill"><i class="bi bi-lightning-charge-fill"></i> Today's deals are live</span>
+            <h1 class="mb-3">Everything you need,<br><em>delivered to your door.</em></h1>
+            <p class="lead mb-4">Top-rated products at honest prices — with secure checkout and order tracking from payment to delivery.</p>
+            <a href="{{ url_for('views.products') }}" class="btn btn-light btn-lg me-2">Shop now <i class="bi bi-arrow-right ms-1"></i></a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.sign_up') }}" class="btn btn-outline-light btn-lg">Create account</a>
+            {% endif %}
+            <div class="hero-stats">
+                <div><strong>100%</strong>Secure payments</div>
+                <div><strong>Live</strong>Order tracking</div>
+                <div><strong>24/7</strong>Online store</div>
+            </div>
+        </div>
+        {% if featured %}
+        <div class="col-lg-5 d-none d-lg-block">
+            <a class="hero-feature" href="{{ url_for('views.product_detail', product_id=featured.id) }}">
+                <div class="media"><img src="{{ featured.image_url }}" alt=""></div>
+                <div class="meta">
+                    <div class="eyebrow">{{ 'Flash deal' if featured.flash_sale else 'New arrival' }}</div>
+                    <div class="name">{{ featured.product_name }}</div>
+                    <span class="price">{{ featured.current_price|inr }}</span>
+                    {% if featured.previous_price > featured.current_price %}<del class="price-old">{{ featured.previous_price|inr }}</del>{% endif %}
+                </div>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="perks">
+    <div class="perk"><i class="bi bi-truck"></i><div><strong>Fast delivery</strong><span>Reliable shipping nationwide</span></div></div>
+    <div class="perk"><i class="bi bi-shield-check"></i><div><strong>Secure payments</strong><span>Powered by Razorpay</span></div></div>
+    <div class="perk"><i class="bi bi-geo-alt"></i><div><strong>Easy tracking</strong><span>Follow every order live</span></div></div>
+    <div class="perk"><i class="bi bi-headset"></i><div><strong>Friendly support</strong><span>We're here to help</span></div></div>
+</section>
+
+{% if flash_items %}
+<div class="section-head">
+    <div><div class="eyebrow">Limited time</div><h2>Flash deals</h2></div>
+    <a href="{{ url_for('views.products', sort='discount') }}" class="link-arrow">Biggest discounts <i class="bi bi-arrow-right"></i></a>
+</div>
+<div class="row g-3 g-lg-4">{% for item in flash_items %}{{ product_card(item) }}{% endfor %}</div>
+{% endif %}
+
+<div class="section-head">
+    <div><div class="eyebrow">Just landed</div><h2>New arrivals</h2></div>
+    <a href="{{ url_for('views.products') }}" class="link-arrow">View all <i class="bi bi-arrow-right"></i></a>
+</div>
+{% if latest %}
+<div class="row g-3 g-lg-4">{% for item in latest %}{{ product_card(item) }}{% endfor %}</div>
+{% else %}
+<div class="panel empty-state">
+    <div class="icon"><i class="bi bi-bag"></i></div>
+    <h5>No products yet</h5>
+    <p class="text-muted mb-0">Please check back soon.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+# /etc/systemd/system/shopease.service
+# Adjust User / paths, then:  sudo systemctl daemon-reload && sudo systemctl enable --now shopease
+[Unit]
+Description=ShopEase (gunicorn)
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/shopease
+EnvironmentFile=/var/www/shopease/.env
+ExecStart=/var/www/shopease/.venv/bin/gunicorn wsgi:app --bind 127.0.0.1:8000 --workers 3 --access-logfile -
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

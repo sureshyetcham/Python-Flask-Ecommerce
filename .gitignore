@@ -1,0 +1,25 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Secrets & local config
+.env
+
+# Uploaded product images (the two demo images below are kept)
+media/*
+!media/.gitkeep
+!media/Lava_v2.webp
+!media/smart_watch.jpg
+
+# Editors / OS (shared VS Code settings are kept)
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

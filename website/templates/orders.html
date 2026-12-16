@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}My orders{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Account</div><h1 class="page-title">My orders</h1></div></div>
+{% if groups %}
+    {% for payment_id, lines in groups.items() %}
+    <section class="panel order-card">
+        <div class="order-head">
+            <div><small>Placed on</small>{{ lines[0].created_at.strftime('%d %b %Y') }}</div>
+            <div><small>Total</small>{{ (lines|sum(attribute='price'))|inr }}</div>
+            <div class="ms-md-auto text-md-end"><small>Payment reference</small><code>{{ payment_id }}</code></div>
+        </div>
+        {% for line in lines %}
+        <div class="order-line">
+            <img class="cart-thumb" src="{{ line.product.image_url }}" alt="">
+            <div class="flex-grow-1">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <a class="fw-semibold text-decoration-none text-body" href="{{ url_for('views.product_detail', product_id=line.product.id) }}">{{ line.product.product_name }}</a>
+                    <span class="badge rounded-pill text-bg-{{ line.colour }}">{{ line.status }}</span>
+                </div>
+                <div class="text-muted small">Qty {{ line.quantity }} · {{ line.price|inr }}</div>
+                {% if line.tracker %}
+                <ol class="tracker" aria-label="Order progress">
+                    {% for label, state in line.tracker %}<li class="{{ state if state != 'todo' else '' }} {{ 'done' if state == 'current' }}">{{ label }}</li>{% endfor %}
+                </ol>
+                {% elif line.status == 'Canceled' %}
+                <div class="small text-danger mt-2"><i class="bi bi-x-circle"></i> This order was canceled.</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+    {% endfor %}
+{% else %}
+<div class="panel empty-state">
+    <div class="icon"><i class="bi bi-box-seam"></i></div>
+    <h5>No orders yet</h5>
+    <p class="text-muted">When you place an order it will show up here.</p>
+    <a class="btn btn-brand" href="{{ url_for('views.products') }}">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

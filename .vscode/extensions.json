@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "samuelcolvin.jinjahtml",
+        "cweijan.vscode-mysql-client2",
+        "editorconfig.editorconfig"
+    ]
+}

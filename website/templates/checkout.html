@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Step 2 of 2</div><h1 class="page-title">Checkout</h1></div></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel panel-pad">
+            <h5 class="mb-3">Review your items</h5>
+            {% for item in items %}
+            <div class="d-flex align-items-center gap-3 py-2 {{ 'border-bottom' if not loop.last }}">
+                <img class="table-thumb" src="{{ item.product.image_url }}" alt="">
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">{{ item.product.product_name }}</div>
+                    <small class="text-muted">Qty {{ item.quantity }} × {{ item.product.current_price|inr }}</small>
+                </div>
+                <strong>{{ item.line_total|inr }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel panel-pad">
+            <h5 class="mb-3">Payment</h5>
+            <dl class="mb-3">
+                <div class="d-flex justify-content-between py-1"><dt class="fw-normal text-muted">Subtotal</dt><dd class="mb-0">{{ subtotal|inr }}</dd></div>
+                <div class="d-flex justify-content-between py-1"><dt class="fw-normal text-muted">Shipping</dt><dd class="mb-0">{{ shipping|inr }}</dd></div>
+                <div class="d-flex justify-content-between pt-3 mt-2 border-top fs-5 fw-bold"><dt>Total payable</dt><dd class="mb-0">{{ total|inr }}</dd></div>
+            </dl>
+            {% if demo %}
+            <div class="alert alert-warning small mb-3"><i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <strong>Demo payment mode.</strong> No real payment is made and no money is charged.</div>
+            <form method="post" action="{{ url_for('views.demo_payment') }}" class="d-grid gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button name="outcome" value="success" class="btn btn-brand py-2"><i class="bi bi-check-circle me-1"></i> Simulate successful payment · {{ total|inr }}</button>
+                <button name="outcome" value="failure" class="btn btn-outline-danger py-2"><i class="bi bi-x-circle me-1"></i> Simulate failed payment</button>
+            </form>
+            {% else %}
+            <button id="pay-button" class="btn btn-brand w-100 py-2"><i class="bi bi-lock-fill me-1"></i> Pay {{ total|inr }}</button>
+            <p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-shield-check"></i> Secure payment via Razorpay</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not demo %}
+<form id="verify-form" method="post" action="{{ url_for('views.verify_payment') }}" class="d-none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="razorpay_payment_id" id="f-payment">
+    <input type="hidden" name="razorpay_order_id" id="f-order">
+    <input type="hidden" name="razorpay_signature" id="f-signature">
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not demo %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const rzp = new Razorpay({
+        key: {{ rzp_key|tojson }},
+        amount: {{ rzp_order['amount']|tojson }},
+        currency: {{ rzp_order['currency']|tojson }},
+        name: {{ store_name|tojson }},
+        description: "Order payment",
+        order_id: {{ rzp_order['id']|tojson }},
+        prefill: { name: {{ current_user.username|tojson }}, email: {{ current_user.email|tojson }} },
+        theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || "#0f766e" },
+        handler: function (response) {
+            document.getElementById('f-payment').value = response.razorpay_payment_id;
+            document.getElementById('f-order').value = response.razorpay_order_id;
+            document.getElementById('f-signature').value = response.razorpay_signature;
+            document.getElementById('verify-form').submit();
+        }
+    });
+    document.getElementById('pay-button').addEventListener('click', function (e) { e.preventDefault(); rzp.open(); });
+</script>
+{% endif %}
+{% endblock %}
