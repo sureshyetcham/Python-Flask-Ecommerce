@@ -30,6 +30,8 @@ class TestConfig(Config):
     SECRET_KEY = "test"
     RAZORPAY_KEY_ID = "rzp_test_dummy"
     RAZORPAY_KEY_SECRET = "dummy_secret"
+    PAYMENT_MODE = "razorpay"          # pinned: tests must not depend on the developer's .env
+    SHIPPING_FEE = Decimal("200")
     MEDIA_FOLDER = os.path.join(tempfile.gettempdir(), "shop_test_media")
 
 
@@ -353,3 +355,31 @@ def test_demo_mode_refused_outside_debug():
         SECRET_KEY = "x" * 32
     with pytest.raises(RuntimeError, match="only allowed in development"):
         create_app(Live)
+
+
+def test_public_demo_switch_allows_demo_mode_outside_debug():
+    class PublicDemo(TestConfig):
+        TESTING = False
+        DEBUG = False
+        PAYMENT_MODE = "demo"
+        ALLOW_PUBLIC_DEMO = True
+        SECRET_KEY = "x" * 32
+    app = create_app(PublicDemo)
+    assert b"Demo payment mode" in app.test_client().get("/").data
+
+
+def test_db_ssl_option(monkeypatch):
+    import config
+    monkeypatch.setenv("DB_SSL", "1")
+    opts = config.build_engine_options()
+    assert opts["connect_args"]["ssl"]["ca"].endswith(".pem")
+    monkeypatch.setenv("DB_SSL", "0")
+    assert "connect_args" not in config.build_engine_options()
+
+
+def test_seed_demo_cli(app):
+    runner = app.test_cli_runner()
+    with app.app_context():
+        Product.query.delete(); db.session.commit()
+    assert "Added 2 demo products" in runner.invoke(args=["seed-demo"]).output
+    assert "already exist" in runner.invoke(args=["seed-demo"]).output

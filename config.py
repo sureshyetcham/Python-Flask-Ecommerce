@@ -25,12 +25,21 @@ def build_mysql_uri(database: str | None = None) -> str:
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{name}?charset=utf8mb4"
 
 
+def build_engine_options() -> dict:
+    """Connection-pool options. DB_SSL=1 turns on TLS (required by cloud MySQL such as TiDB Cloud)."""
+    options = {"pool_pre_ping": True, "pool_recycle": 280}
+    if os.getenv("DB_SSL", "0") == "1":
+        import certifi
+        options["connect_args"] = {"ssl": {"ca": certifi.where()}}
+    return options
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", INSECURE_DEFAULT_KEY)
     DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
 
     SQLALCHEMY_DATABASE_URI = build_mysql_uri()
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
+    SQLALCHEMY_ENGINE_OPTIONS = build_engine_options()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Uploads
@@ -55,6 +64,8 @@ class Config:
 
     # Payments: "razorpay" (real gateway) or "demo" (simulated, no money — development only)
     PAYMENT_MODE = os.getenv("PAYMENT_MODE", "razorpay").strip().lower()
+    # Allows PAYMENT_MODE=demo outside development, for a clearly-labelled public DEMO store only.
+    ALLOW_PUBLIC_DEMO = os.getenv("ALLOW_PUBLIC_DEMO", "0") == "1"
 
     # Razorpay
     RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")

@@ -167,6 +167,28 @@ sudo certbot --nginx -d shop.example.com                        # free HTTPS
 server's environment · regular MySQL backups (`mysqldump ecommerce_db > backup.sql`) · back up the `media/` folder too.
 Monitor the site with `GET /health` (returns 200 when the app and database are up).
 
+## Free live demo (Render + TiDB Cloud)
+
+A free, card-less way to get a public link. **Render** runs the app (Docker) and **TiDB Cloud Starter** provides a free
+MySQL-compatible database. Free-tier rules change, so check each provider's current limits.
+
+1. **Database:** create a free *Starter* cluster at <https://tidbcloud.com>, open **Connect**, and note the host, port
+   (`4000`), user and password. Create a database: `CREATE DATABASE ecommerce_db;` (SQL Editor).
+2. **Create tables, admin and demo products from your PC** (PowerShell; values come from the TiDB *Connect* dialog):
+   ```powershell
+   $env:DB_HOST="gateway01.xxxx.prod.aws.tidbcloud.com"; $env:DB_PORT="4000"
+   $env:DB_USER="xxxx.root"; $env:DB_PASSWORD="your-password"; $env:DB_NAME="ecommerce_db"; $env:DB_SSL="1"
+   flask --app main create-admin you@example.com
+   flask --app main seed-demo
+   ```
+3. **App:** on <https://render.com> choose *New → Blueprint* (or *Web Service → Docker*), pick this repository, and fill
+   `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` with the same values. `render.yaml` sets everything else.
+4. Open the `https://<name>.onrender.com` link when the deploy finishes.
+
+Good to know on the free plan: the app sleeps after ~15 minutes without visitors and takes about a minute to wake;
+its disk is **temporary**, so product images uploaded through the admin panel are lost on restart (images committed to
+`media/` stay). `PAYMENT_MODE=demo` makes checkout a clearly-labelled simulation; use `razorpay` with live keys for a real store.
+
 ## Publishing to GitHub
 
 ```bash

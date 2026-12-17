@@ -24,10 +24,11 @@ def create_app(config_class=Config):
             "  python -c \"import secrets; print(secrets.token_hex(32))\"")
     if app.config["PAYMENT_MODE"] not in ("razorpay", "demo"):
         raise RuntimeError("PAYMENT_MODE must be 'razorpay' or 'demo'.")
-    if app.config["PAYMENT_MODE"] == "demo" and not (app.config["DEBUG"] or app.testing):
+    if app.config["PAYMENT_MODE"] == "demo" and not (
+            app.config["DEBUG"] or app.testing or app.config.get("ALLOW_PUBLIC_DEMO")):
         raise RuntimeError(
-            "PAYMENT_MODE=demo accepts fake payments and is only allowed in development (FLASK_DEBUG=1). "
-            "Set PAYMENT_MODE=razorpay for a live store.")
+            "PAYMENT_MODE=demo accepts fake payments and is only allowed in development (FLASK_DEBUG=1) "
+            "or on a public demo site (ALLOW_PUBLIC_DEMO=1). Set PAYMENT_MODE=razorpay for a live store.")
     if app.config.get("TRUST_PROXY"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     os.makedirs(app.config["MEDIA_FOLDER"], exist_ok=True)
@@ -113,6 +114,25 @@ def register_error_handlers(app):
 
 
 def register_cli(app):
+    @app.cli.command("seed-demo")
+    def seed_demo():
+        """Add the demo products (uses the images shipped in /media). Does nothing if products exist."""
+        from decimal import Decimal
+
+        from .models import Product
+
+        if Product.query.first():
+            click.echo("Products already exist — nothing added.")
+            return
+        db.session.add_all([
+            Product(product_name="HP Laptop 15s", current_price=Decimal("60000"), previous_price=Decimal("70000"),
+                    in_stock=5, product_picture="Lava_v2.webp", flash_sale=True),
+            Product(product_name="Noise Smart Watch", current_price=Decimal("3000"), previous_price=Decimal("5000"),
+                    in_stock=10, product_picture="smart_watch.jpg", flash_sale=True),
+        ])
+        db.session.commit()
+        click.echo("Added 2 demo products.")
+
     @app.cli.command("create-admin")
     @click.argument("email")
     @click.option("--name", prompt="Full name", help="Display name")

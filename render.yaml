@@ -1,0 +1,32 @@
+# Render Blueprint — free web service. Fill the "sync: false" values in the Render dashboard.
+services:
+  - type: web
+    name: shopease
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: PAYMENT_MODE          # "demo" = simulated checkout (no money). Use "razorpay" for real payments.
+        value: demo
+      - key: ALLOW_PUBLIC_DEMO
+        value: "1"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_SSL
+        value: "1"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false

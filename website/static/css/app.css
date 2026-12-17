@@ -6,10 +6,10 @@
 
 :root {
     /* ===== BRAND COLOURS — change ONLY these 4 lines to re-theme the whole site ===== */
-    --brand: #7c3aed;        /* main colour: buttons, links, active states   */
-    --brand-dark: #6d28d9;     /* hover colour (a bit darker than --brand)     */
-    --brand-light: #a78bfa;    /* highlight colour used in gradients + hero    */
-    --brand-rgb: 124, 58, 237; /* same as --brand but as R, G, B numbers       */
+    --brand: #0f766e;          /* main colour: buttons, links, active states   */
+    --brand-dark: #115e59;     /* hover colour (a bit darker than --brand)     */
+    --brand-light: #14b8a6;    /* highlight colour used in gradients + hero    */
+    --brand-rgb: 15, 118, 110; /* same as --brand but as R, G, B numbers       */
     /* ================================================================================ */
     --brand-soft: color-mix(in srgb, var(--brand) 11%, white);   /* auto light tint */
     --accent: #f59e0b;
