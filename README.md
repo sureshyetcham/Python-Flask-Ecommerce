@@ -3,6 +3,26 @@
 A complete online store built with **Flask** and **MySQL**: customer accounts, product catalogue with sorting and
 detail pages, live cart, **Razorpay** checkout, order tracking, and an admin panel for products, orders and customers.
 
+**Live demo:** https://shopease-tce8.onrender.com (demo payments, no real money)
+
+## Screenshots
+
+| Login | Shop |
+|---|---|
+| ![Login page](docs/screenshots/login.png) | ![Shop page](docs/screenshots/shop.png) |
+
+| Product | Cart |
+|---|---|
+| ![Product page](docs/screenshots/product-page.png) | ![Cart page](docs/screenshots/cart.png) |
+
+| Checkout (demo payments) | Order tracking |
+|---|---|
+| ![Checkout](docs/screenshots/checkout.png) | ![Orders](docs/screenshots/orders.png) |
+
+| Profile | Admin dashboard |
+|---|---|
+| ![Profile](docs/screenshots/profile.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
+
 ## Features
 
 | Storefront | Admin panel (`/admin`) |
