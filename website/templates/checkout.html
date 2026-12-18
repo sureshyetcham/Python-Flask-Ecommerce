@@ -33,7 +33,6 @@
             <form method="post" action="{{ url_for('views.demo_payment') }}" class="d-grid gap-2">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button name="outcome" value="success" class="btn btn-brand py-2"><i class="bi bi-check-circle me-1"></i> Simulate successful payment · {{ total|inr }}</button>
-                <button name="outcome" value="failure" class="btn btn-outline-danger py-2"><i class="bi bi-x-circle me-1"></i> Simulate failed payment</button>
             </form>
             {% else %}
             <button id="pay-button" class="btn btn-brand w-100 py-2"><i class="bi bi-lock-fill me-1"></i> Pay {{ total|inr }}</button>
